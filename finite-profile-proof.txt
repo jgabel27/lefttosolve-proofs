@@ -1,0 +1,122 @@
+Finite-dimensional compactness alternative for the six-cycle proof
+
+The graphon compactness input and the final Hilbert-space argument can
+both be replaced by limits of just three random vectors. This also
+identifies the analytic interface needed for a Lean formalization.
+
+Fill the diagonal of the finite coloring arbitrarily, retaining symmetry.
+For k independent uniform rows define P_k(q) to be the fraction of
+columns whose word on these rows is q in C^k. Sample rows with
+replacement. P_k is a random point of a fixed finite-dimensional
+compact probability simplex. Pass to a common weakly convergent
+subsequence of its laws for k=2,3,4. Write mu_k for the limit.
+All marginal projections of these laws agree with the lower laws.
+In particular all singleton color marginals of an individual vector
+are 1/6 almost surely, since their finite errors are at most 1/n.
+
+For k=2,3 let pi sum over the last word coordinate. Conditional on
+pi(P_{k+1})=p in the limiting law, the child X=P_{k+1} has
+
+                 E[X(q,l) | p] = p(q)/6.
+
+Indeed for every bounded continuous g of the parent multiply X(q,l)
+by g(pi X) and average. In the finite graphs the parent is fixed
+when choosing the last row and each appropriate column supplies l
+with frequency 1/6+O(1/n). Both sides of the integrated identity
+are continuous in X and pass to the limit. Continuous functions
+determine finite Borel measures on a compact metric space; the
+identity extends to all parent events. Use regular conditional
+probabilities on the simplex. The projection of the child law is
+almost surely its given parent, for almost every parent.
+
+The same argument proves the mixed-row witness under the assumption
+of counterexamples. The finite closing argument proves some eta>0
+bounds from below the normalized edit distance to every parity cut
+along any sequence of counterexamples of unbounded order. For fixed
+H and a root a put b(z)=1_H(c(a,z)). For each row x choose a bit r(x)
+so that r(x) xor b(z) agrees with 1_H(c(x,z)) as often as possible.
+The resulting error fraction is the average, over x, of
+min(agreement(a,x),disagreement(a,x)). Symmetry shows that if this
+fraction is e, independent x,z have r(x) xor b(x) different from
+r(z) xor b(z) with probability at most 2e. If the smaller sign
+frequency is t this probability is 2t(1-t)>=t. Changing the row
+labels to b plus a fixed global sign gives a symmetric (or
+complementary) cut at error at most e+t<=3e. Thus e is uniformly
+bounded below for every a,H. Given any parent tuple the mean of the
+same minimum over an extra row is bounded below for every old row
+and every H. The minimum is a continuous function of the child
+vector; testing against nonnegative continuous parent functions and
+passing to the limit shows conditional mean bounded below as well.
+Hence every required mixed witness exists with positive child mass.
+
+For typical P_3 the three pair graphs have no disjoint
+representatives. If six indicated colors appeared on disjoint
+transition edges of positive limiting weight, three independently
+sampled columns would exhibit the cycle with positive probability.
+Formally the expectation of the product of the three corresponding
+pair masses is a six-edge sampling probability, bounded by O(1/n)
+in a counterexample. The integrand is nonnegative and continuous,
+so the limiting expectation vanishes.
+
+The column-side constraint has a useful elementary moment identity.
+For words q,r of length k (k=3 or 4), in the finite graph and in
+the limit one has
+
+        E_mu_k[P_k(q)P_k(r)] = E_mu_2[product_j P_2(q_j,r_j)].
+
+Both sides count the same random colored rectangle by first
+conditioning on one of its shores. Finite symmetry identifies row
+and column pair laws. If the union of the nonloop edges q_j r_j
+lies outside a proved downward-closed family of possible pair
+graphs, the right side vanishes. A typical P_k therefore cannot
+assign positive mass to both words. These identities validate all
+conditions of the finite decision problems given in the manuscript.
+The pair certificates need only the conditional law of P_3 given
+P_2. If a positive base cell has mass p(q), then X(q,L)<=p(q)
+times the indicator that some label of L is available, so conditional
+uniformity proves the Hall-type lower bound directly.
+
+Finally suppose trace(6 P_2)>=1 mu_2-almost surely. Its expectation
+is 1 by balance, so it equals 1 almost surely. Use the preceding
+rectangle identity twice at k=2, giving the exact identity
+
+     sum_ij E[(P_2(i,j)-1/36)^2]
+          = E[(sum_i P_2(i,i)-1/6)^2].
+
+Indeed sum_ij E[P_2(i,j)^2] = sum_ij E[P_2(i,i)P_2(j,j)] by
+transposing the 2 by 2 rectangle. The linear and constant terms
+on either side have the same expectation since E[P_2(i,j)]=1/36.
+Thus every P_2 entry is 1/36 almost surely. Its exact graph would
+be the complete graph, which already failed the first finite test.
+This contradiction completes the proof using only compactness of
+probability laws on finite-dimensional simplexes, elementary
+sampling identities, and the finite graph closing argument.
+
+One can dispense with regular conditional probabilities. The integrated
+child identity identifies two finite Borel measures on parent space:
+push forward the child law weighted by X(q,l), or weight the parent
+law by p(q)/6. Consequently the identity holds when tested against
+any nonnegative measurable parent weight, by monotone convergence.
+If a positive-measure event B has a fixed root support S, the average
+root masses on B satisfy every required linear equality and strict
+positivity; there are only finitely many events in a fixed enumeration.
+Every foot witness q,l with q in S exists on a positive-measure part
+of the lifted B, by the same integrated identity. Every mixed witness
+exists by the integrated positive lower bound on its minimum. Each
+such child has base support S, all known almost-sure caps and consistency
+properties. No coupling between different witness children is assumed.
+Thus if every root support fails one of the SAT witnesses, B is null.
+The same argument applies to the finite number of recursive case classes.
+
+In the initial linear systems take base event B of fixed undirected
+support, adding fixed required orientations when prescribed. Average
+over it and let w_t be its child-type probabilities. For a positive
+oriented cell q, test the integrated child identity by 1_B/p(q),
+defined as zero off B or where p(q)=0. Then
+E[1_B X(q,L)/p(q)]=P(B)|L|/6, whereas the integrand is at most
+1_B times the indicator of a type permitting some color from L at q.
+For an unoriented pair replace numerator and denominator by the sums
+of the two oriented cells and use the union of their options. This is
+the exact conditional Hall bound with the same unconditional type
+weights in every row. Measurability of support events is elementary:
+they are finite Boolean combinations of strict coordinate inequalities.

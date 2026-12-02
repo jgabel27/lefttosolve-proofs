@@ -1,0 +1,67 @@
+star 4 mean numerator over 3 32
+triangle 8 mean numerator over 3 42
+Checked all 112 shape exclusions and all 156 unlabeled graphs.
+Checked the diagonal exclusion for the full three-by-three bipartite pattern.
+exact pair dual 2012 1
+exact pair dual 954 1
+exact pair dual 1884 1
+exact pair dual 659 1
+exact pair dual 693 1
+exact pair dual 922 1
+exact pair dual 238 1
+exact pair dual 110 1
+exact pair dual 121 1
+exact pair dual 45 1
+exact pair dual 122 1
+exact pair dual 617 2
+exact pair dual 760 2
+no mixed third row 2012 136
+no mixed third row 954 892
+no mixed third row 659 12424
+no mixed third row 693 4969
+no mixed third row 922 3163
+root 1884 tested 694 feasible 20
+exact rooted enumeration and extension check 1884 20 []
+root 5905 tested 895 feasible 343
+exact rooted enumeration and extension check 5905 343 []
+root 632 tested 1868 feasible 122
+exact rooted enumeration and extension check 632 122 []
+root 1880 tested 156 feasible 4
+exact rooted enumeration and extension check 1880 4 []
+root 920 tested 593 feasible 55
+exact rooted enumeration and extension check 920 55 [1, 5, 13, 14, 16]
+root 656 tested 162 feasible 19
+exact rooted enumeration and extension check 656 19 [0, 4, 5, 9, 10, 16]
+root 656 tested 2104 feasible 49
+exact positive-diagonal exclusion 656 0 1 49
+root 657 tested 3666 feasible 67
+exact positive-diagonal exclusion 657 0 2 67
+root 657 tested 3666 feasible 67
+exact positive-diagonal exclusion 657 2 0 67
+root 657 tested 1332 feasible 34
+exact positive-diagonal exclusion 657 4 0 34
+root 662 tested 1591 feasible 55
+exact positive-diagonal exclusion 662 0 1 55
+root 662 tested 1591 feasible 55
+exact positive-diagonal exclusion 662 1 0 55
+root 662 tested 1492 feasible 41
+exact positive-diagonal exclusion 662 2 1 41
+root 662 tested 159 feasible 13
+exact positive-diagonal exclusion 662 5 1 13
+root 692 tested 2994 feasible 41
+exact positive-diagonal exclusion 692 0 1 41
+root 692 tested 2173 feasible 42
+exact positive-diagonal exclusion 692 2 0 42
+root 692 tested 944 feasible 20
+exact positive-diagonal exclusion 692 4 0 20
+root 920 tested 469 feasible 34
+exact positive-diagonal exclusion 920 0 1 34
+root 920 tested 510 feasible 29
+exact positive-diagonal exclusion 920 2 0 29
+root 1880 tested 499 feasible 70
+exact positive-diagonal exclusion 1880 0 1 70
+exact recursive extension 0 ((656, (0, 4, 5, 9, 10, 16)), (920, (5, 13)), (1880, ()))
+exact recursive extension 1 ((656, (0, 5)), (920, ()), (1880, ()))
+exact recursive extension 2 ((656, ()), (920, ()), (1880, ()))
+Four additive parity-cut controls passed.
+All finite checks passed.
