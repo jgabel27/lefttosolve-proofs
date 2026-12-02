@@ -1549,35 +1549,50 @@ private theorem mask_sdiff {s t : Finset CellIndex} (h : t ⊆ s) :
 
 private abbrev Row := CellIndex × List (Tile × ℕ)
 
-private def searchRows : List Row → ℕ → List Tile → Bool
-  | [], _, chosen =>
-    (chosen.length == 15) && (decide (chosen.toFinset.card = 15)) && testSeparation chosen.toFinset
-  | (cell, choices) :: rows, available, chosen =>
+private def searchRows : List Row → ℕ → List Tile → ℕ → Bool
+  | [], _, chosen, count => (count == 0) && testSeparation chosen.toFinset
+  | (cell, choices) :: rows, available, chosen, count =>
     if available.testBit (cellCode cell) then
-      choices.any fun (tile, mask) =>
-        if mask &&& available == mask then
-          searchRows rows (available ^^^ mask) (tile :: chosen)
-        else false
-    else searchRows rows available chosen
+      match count with
+      | 0 => false
+      | count+1 =>
+        choices.any fun (tile, mask) =>
+          if mask &&& available == mask then
+            searchRows rows (available ^^^ mask) (tile :: chosen) count
+          else false
+    else searchRows rows available chosen count
+
+private theorem searchRows_cons (cell : CellIndex) (choices : List (Tile × ℕ))
+    (rows : List Row) (available : ℕ) (chosen : List Tile) (count : ℕ) :
+    searchRows ((cell,choices) :: rows) available chosen count =
+      (if available.testBit (cellCode cell) then
+        match count with
+        | 0 => false
+        | count+1 =>
+          choices.any fun (tile, mask) =>
+            if mask &&& available == mask then
+              searchRows rows (available ^^^ mask) (tile :: chosen) count
+            else false
+      else searchRows rows available chosen count) := by
+  cases count <;> rfl
 
 private def GoodRow (m : ℕ) (row : Row) : Prop :=
   ∀ t, t.fits m → row.1 ∈ tileCells m t → (t,cellMask (tileCells m t)) ∈ row.2
 
 private theorem searchRows_complete (m : ℕ) :
-    ∀ (rows : List Row) (available : Finset CellIndex) (chosen : List Tile) (remaining : Finset Tile),
+    ∀ (rows : List Row) (available : Finset CellIndex) (chosen : List Tile)
+      (remaining : Finset Tile) (count : ℕ),
       (∀ row ∈ rows, GoodRow m row) →
       (∀ c ∈ available, c ∈ rows.map Prod.fst) →
       (∀ t ∈ remaining, t.fits m) →
       (∀ t ∈ remaining, tileCells m t ⊆ available) →
       (∀ cell ∈ available, ∃! t : Tile, t ∈ remaining ∧ cell ∈ tileCells m t) →
-      chosen.Nodup → Disjoint chosen.toFinset remaining →
-      (chosen.toFinset ∪ remaining).card = 15 →
-      testSeparation (chosen.toFinset ∪ remaining) = true →
-      searchRows rows (cellMask available) chosen = true := by
+      remaining.card = count → testSeparation (chosen.toFinset ∪ remaining) = true →
+      searchRows rows (cellMask available) chosen count = true := by
   intro rows
   induction rows with
   | nil =>
-    intro available chosen remaining _ hrows hfit hinside _ hnodup _ hcard hsep
+    intro available chosen remaining count _ hrows hfit hinside _ hcount hsep
     have hempty : remaining = ∅ := by
       apply eq_empty_iff_forall_notMem.mpr
       intro t ht
@@ -1586,19 +1601,19 @@ private theorem searchRows_complete (m : ℕ) :
       have hab := hrows _ (hinside t ht hc)
       simpa using hab
     subst remaining
-    simp only [union_empty] at hcard hsep
-    have hlen : chosen.length = 15 := by
-      rw [← List.toFinset_card_of_nodup hnodup, hcard]
-    simp [searchRows, hlen, hcard, hsep]
+    have hz : count = 0 := by simpa using hcount.symm
+    simpa [searchRows,hz] using hsep
   | cons row rows ih =>
     obtain ⟨cell,choices⟩ := row
-    intro available chosen remaining hgood hrows hfit hinside hcover hnodup hdisj hcard hsep
+    intro available chosen remaining count hgood hrows hfit hinside hcover hcount hsep
     have hgood' : ∀ row ∈ rows, GoodRow m row :=
       fun row hr => hgood row (List.mem_cons_of_mem _ hr)
-    rw [searchRows, mask_testBit]
+    rw [searchRows_cons, mask_testBit]
     by_cases hc : cell ∈ available
-    · simp only [hc, decide_true, Bool.true_eq, if_true, List.any_eq_true]
-      obtain ⟨t,⟨ht,htc⟩,huniq⟩ := hcover cell hc
+    · obtain ⟨t,⟨ht,htc⟩,huniq⟩ := hcover cell hc
+      have hp : 0 < count := hcount ▸ card_pos.mpr ⟨t,ht⟩
+      obtain ⟨count,rfl⟩ : ∃ k, count = k+1 := ⟨count-1,by omega⟩
+      simp only [hc, decide_true, if_true, List.any_eq_true]
       have hsub := hinside t ht
       have hmember := hgood (cell,choices) List.mem_cons_self t (hfit t ht) htc
       refine ⟨(t,cellMask (tileCells m t)),hmember,?_⟩
@@ -1606,8 +1621,7 @@ private theorem searchRows_complete (m : ℕ) :
       rw [← mask_sdiff hsub]
       have hsame : (t :: chosen).toFinset ∪ remaining.erase t = chosen.toFinset ∪ remaining := by
         rw [List.toFinset_cons, insert_union, ← union_insert, insert_erase ht]
-      have hnot : t ∉ chosen.toFinset := fun h => (disjoint_left.mp hdisj) h ht
-      apply ih (available \ tileCells m t) (t :: chosen) (remaining.erase t) hgood'
+      apply ih (available \ tileCells m t) (t :: chosen) (remaining.erase t) count hgood'
       · intro c h
         obtain ⟨hc',hn⟩ := mem_sdiff.mp h
         rcases List.mem_cons.mp (hrows c hc') with rfl | hr
@@ -1627,17 +1641,10 @@ private theorem searchRows_complete (m : ℕ) :
         obtain ⟨u,⟨hu,huc⟩,huuniq⟩ := hcover c hc'
         exact ⟨u,⟨mem_erase.mpr ⟨fun he => hn (he ▸ huc),hu⟩,huc⟩,
           fun v hv => huuniq v ⟨(mem_erase.mp hv.1).2,hv.2⟩⟩
-      · exact List.nodup_cons.mpr ⟨by simpa using hnot,hnodup⟩
-      · apply disjoint_left.mpr
-        intro u hu he
-        rw [List.toFinset_cons] at hu
-        rcases mem_insert.mp hu with rfl | hu
-        · exact (mem_erase.mp he).1 rfl
-        · exact disjoint_left.mp hdisj hu (mem_erase.mp he).2
-      · rwa [hsame]
+      · simp [card_erase_of_mem ht,hcount]
       · rwa [hsame]
     · simp only [hc, decide_false, Bool.false_eq_true, if_false]
-      apply ih available chosen remaining hgood' _ hfit hinside hcover hnodup hdisj hcard hsep
+      apply ih available chosen remaining count hgood' _ hfit hinside hcover hcount hsep
       intro c hh
       rcases List.mem_cons.mp (hrows c hh) with rfl | hr
       · exact (hc hh).elim
@@ -1806,13 +1813,13 @@ private theorem available6_eq : cellMask (cells 6) = 1154055131688337407 := by
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 6000000 in
-private theorem computation_six : searchRows rows6 1154055131688337407 [] = false := by
+private theorem computation_six : searchRows rows6 1154055131688337407 [] 15 = false := by
   decide +kernel
 
 private theorem no_separated_fifteen : ¬ Admits true 15 6 := by
   rintro ⟨_,tiles,hcard,hfit,hcover,hsep⟩
-  have hn : searchRows rows6 (cellMask (cells 6)) [] = true := by
-    refine searchRows_complete 6 rows6 (cells 6) [] tiles ?_ ?_ hfit ?_ ?_ (by simp) (by simp) ?_ ?_
+  have hn : searchRows rows6 (cellMask (cells 6)) [] 15 = true := by
+    refine searchRows_complete 6 rows6 (cells 6) [] tiles 15 ?_ ?_ hfit ?_ ?_ hcard ?_
     · intro row hr t ht hc
       rw [rows6_eq, generatedRows6, List.mem_map] at hr
       obtain ⟨c,_,rfl⟩ := hr
@@ -1826,7 +1833,6 @@ private theorem no_separated_fifteen : ¬ Admits true 15 6 := by
       apply (existsUnique_congr _).mp (hcover u v d hm)
       intro t
       simp [tileCells, hm, mem_cells]
-    · simpa using hcard
     · simpa using testSeparation_of_separated (hsep rfl)
   rw [available6_eq, computation_six] at hn
   contradiction
