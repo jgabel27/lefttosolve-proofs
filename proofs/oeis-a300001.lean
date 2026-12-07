@@ -350,7 +350,15 @@ private theorem checked_layouts :
       coversLayout outer layout → corners layout < 6 →
       corners layout ≤ 3 ∧ (0 < corners layout → 2 ≤ (endpointAxes layout).card) ∧
       (outer.card = 1 → corners layout = 1) := by
-  decide +kernel
+  -- Check only the enumerated masks and layouts. The generic finite-type instance
+  -- can enumerate all finsets of these types before testing membership.
+  refine @of_decide_eq_true _ ?_ ?_
+  · refine @Finset.decidableDforallFinset _ masks _ ?_
+    intro outer _
+    refine @Finset.decidableDforallFinset _ (enumerateLayouts layoutParts outer) _ ?_
+    intro layout _
+    infer_instance
+  · decide +kernel
 
 private theorem local_bound (layout : Finset (Finset (Fin 6))) (hl : layout ∈ (masks.erase ∅).powerset)
     (outer : Finset (Fin 6)) (ho : outer ∈ masks) (hcover : coversLayout outer layout)
