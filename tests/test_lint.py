@@ -102,6 +102,17 @@ V_HEAD = "import FormalConjectures.Wikipedia.BusyBeaver\n\n"
 V_SOL = ("def OMA.answer : ℕ := 7\n\ntheorem OMA.solution : BusyBeaver.BB_6.answer = OMA.answer → type_of% @BusyBeaver.BB_6 :=\n"
          "  fun _ => by\n    exact?\n")
 lint(VF, V_HEAD + V_SOL, True, name="value proof: plain file is fine")
+UF = "proofs/Erdos592.erdos_592.lean"
+U_SOL = ("import FormalConjectures.ErdosProblems.«592»\n\nuniverse u\n"
+         "def OMA.answer (β : Ordinal.{u}) : Prop := β = 0\n\n"
+         "theorem OMA.solution : Erdos592.erdos_592.answer.{u} = OMA.answer.{u} → "
+         "type_of% @Erdos592.erdos_592.{u} := by\n  exact?\n")
+lint(UF, U_SOL, True, name="value proof: one shared universe")
+for change in ["", ".{v}", ".{0}", ".{u,v}"]:
+    lint(UF, U_SOL.replace("OMA.answer.{u}", "OMA.answer" + change), False,
+         "this problem asks for a value", f"value proof: mismatched answer level {change}")
+lint(UF, U_SOL.replace(".{u}", ".{0}"), False, "this problem asks for a value",
+     "value proof: fixed level throughout")
 INSTANCE_CASE = V_HEAD + "open Lean in\ninstance : ToMessageData (List Name) := ⟨fun _ => toMessageData ([] : List ℕ)⟩\n\n" + V_SOL
 lint(VF, INSTANCE_CASE, False, "MessageData", "rejected: instance changing how the axiom list prints")
 for text, word in [

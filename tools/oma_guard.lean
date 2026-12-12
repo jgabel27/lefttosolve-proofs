@@ -79,17 +79,29 @@ private def omaBudget : Option Kernel.Exception → Bool
         let p ← omaFind env ph
         omaImported env p
         let a ← omaFind env `OMA.answer
-        unless p.levelParams.isEmpty && a.levelParams.isEmpty do
-          throwError "OMA guard: universe polymorphic value"
+        -- Support a single shared universe only when the imported statement itself uses it.
+        -- Check the answer generically, even if its parameter has a different name.
+        unless a.levelParams.length == p.levelParams.length do
+          throwError "OMA guard: OMA.answer must have the placeholder's universe arity"
+        let ps := p.levelParams.map Level.param
+        let ts := t.levelParams.map Level.param
+        unless ps.isEmpty do
+          let shared := mkConst p.name ts
+          unless isType && ps.length == 1 && ts.length == 1 &&
+              (S.find? (· == shared)).isSome &&
+              (S.find? fun e => e.isConstOf p.name && e != shared).isNone do
+            throwError "OMA guard: expected one universe shared by the placeholder and statement"
         -- `def _ : <placeholder's type> := OMA.answer`, checked by the kernel like the rest
         let dv : DefinitionVal :=
-          { name := Name.mkNum `_oma_guard 1, levelParams := [], type := p.type, value := mkConst a.name,
+          { name := Name.mkNum `_oma_guard 1, levelParams := p.levelParams, type := p.type, value := mkConst a.name ps,
             hints := .opaque, safety := .safe }
         let r := omaKernelCheck env (.defnDecl dv)
         if omaBudget r then throwError "OMA guard: the kernel ran out of budget checking OMA.answer's type"
         if r.isSome then throwError "OMA guard: OMA.answer must have the placeholder's type {p.type}"
         let lvl ← liftTermElabM <| Meta.getLevel p.type
-        pure fun S => mkForall `h .default (mkApp3 (mkConst ``Eq [lvl]) p.type (mkConst p.name) (mkConst a.name)) S
+        let eq := mkApp3 (mkConst ``Eq [lvl]) p.type (mkConst p.name ps) (mkConst a.name ps)
+        let hyp := if ps.isEmpty then eq else eq.instantiateLevelParams p.levelParams ts
+        pure fun S => mkForall `h .default hyp S
     | "reduction", hs => do
         let mut cs : Array Name := #[]
         for h in hs do
@@ -106,8 +118,10 @@ private def omaBudget : Option Kernel.Exception → Bool
   let firstFor := t.levelParams.map fun n => Level.param (sOrder.getD (tOrder.idxOf n) n)
   let others := if us.length ≤ 5 then (omaPerms us).filter (· != firstFor) else []
   let mut last : Option Kernel.Exception := none
+  -- Rename the hypothesis and conclusion together, keeping their universes identical.
+  let wrapped := wrap S
   for ls in firstFor :: others do
-    let expected := wrap (S.instantiateLevelParams t.levelParams ls)
+    let expected := wrapped.instantiateLevelParams t.levelParams ls
     -- `theorem _ : <expected> := @<solution>.{us}`, checked and dropped
     let tv : TheoremVal :=
       { name := Name.mkNum `_oma_guard 0, levelParams := s.levelParams, type := expected, value := mkConst s.name us }

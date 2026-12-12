@@ -928,9 +928,12 @@ if ph and pid in FORMULA_BY_PERSON_ONLY:
                   "special cases or reductions instead")
 if ph:
     d = re.escape(target["decl"]); a = re.escape(ph[0])
-    sol = re.findall(r"\btheorem\s+OMA\.solution\s*:\s*" + a + r"\s*=\s*OMA\.answer\s*→\s*type_of%\s*@" + d + r"\s*:=", code)
+    # Allow a single explicit universe, repeated on all three constants (e.g. .{u}).
+    # The kernel guard checks the actual parameter and its use in the imported statement.
+    sol = re.findall(r"\btheorem\s+OMA\.solution\s*:\s*" + a + r"(?P<level>(?:\.\{[A-Za-z]\w*\})?)"
+                     r"\s*=\s*OMA\.answer(?P=level)\s*→\s*type_of%\s*@" + d + r"(?P=level)\s*:=", code)
     if len(sol) != 1 or len(re.findall(r"\bOMA\.(solution|disproof)\b", code)) != 1:
-        errors.append(f"this problem asks for a value: the file must contain exactly one `theorem OMA.solution : {ph[0]} = OMA.answer → type_of% @{target['decl']} := ...` (and no OMA.disproof)")
+        errors.append(f"this problem asks for a value: the file must contain exactly one `theorem OMA.solution : {ph[0]} = OMA.answer → type_of% @{target['decl']} := ...` (and no OMA.disproof). For a shared universe, append .{{u}} to all three constants.")
     defs = re.findall(r"^\s*(?:noncomputable\s+)?(?:def|abbrev)\s+OMA\.answer\b(.*?)(?=^\S|\Z)", code, re.M | re.S)
     if len(defs) != 1:
         errors.append("define the value exactly once: `def OMA.answer : <same type as the placeholder> := <explicit value>`")
