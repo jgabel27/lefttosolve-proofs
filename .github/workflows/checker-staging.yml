@@ -28,6 +28,8 @@ jobs:
             /tools/check.sh
             /tools/lint.py
             /tools/oma_stage.lean
+            /tools/oma_guard.lean
+            /tools/oma_audit.lean
             /tools/proof_checkout.py
             /tests/test_check_staging.py
       - name: Install the pinned Lean toolchain

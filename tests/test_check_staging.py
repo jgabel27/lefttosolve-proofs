@@ -60,7 +60,7 @@ class CheckStagingTest(unittest.TestCase):
         self.run_checked(["lake", "build", "Mathlib"], self.fc)
         for folder in ("tools", "data", "statements", "reductions", "proofs"):
             (self.repo / folder).mkdir(parents=True)
-        for tool in ("check.sh", "lint.py", "oma_stage.lean", "proof_checkout.py"):
+        for tool in ("check.sh", "lint.py", "oma_stage.lean", "oma_guard.lean", "oma_audit.lean", "proof_checkout.py"):
             shutil.copy2(ROOT / "tools" / tool, self.repo / "tools" / tool)
         fixtures = {
             "data/catalog.json": json.dumps({"meta": {"upstreamCommit": pin}, "problems": []}),
